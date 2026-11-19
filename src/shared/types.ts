@@ -4,9 +4,10 @@ export type EngineId = 'claude-code' | 'api'
 
 export interface Settings {
   engine: EngineId
-  /** Shows the local Claude Code engine. For the developer's personal testing only:
-   * Anthropic does not allow offering claude.ai login to other users of an app. */
+  /** Unused; kept so older settings files still parse. */
   developerMode: boolean
+  /** The welcome tour has been finished or skipped. */
+  tourDone: boolean
   /** Model used for tutoring, probing, planning and exams. */
   tutorModel: string
   /** Cheaper model for transcribing images and other utility work. */

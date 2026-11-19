@@ -1,0 +1,301 @@
+{
+ "topics": [
+  {
+   "id": "probability-foundations",
+   "title": "Probability Foundations",
+   "summary": "The basic vocabulary of sample spaces, events and probabilities needed before conditioning."
+  },
+  {
+   "id": "conditional-probability",
+   "title": "Conditional Probability",
+   "summary": "How to compute and interpret the probability of one event given that another has occurred."
+  },
+  {
+   "id": "total-probability-and-bayes",
+   "title": "Total Probability and Bayes' Theorem",
+   "summary": "Breaking a probability into cases and reversing conditional probabilities to update beliefs."
+  },
+  {
+   "id": "independence",
+   "title": "Independence",
+   "summary": "When knowing one event happened gives no information about another."
+  }
+ ],
+ "concepts": [
+  {
+   "id": "sample-space-and-events",
+   "title": "Sample spaces and events",
+   "summary": "A sample space is the set of all possible outcomes, and an event is a subset of it.",
+   "topicId": "probability-foundations",
+   "prereqs": [],
+   "refs": [],
+   "difficulty": 1
+  },
+  {
+   "id": "equally-likely-outcomes",
+   "title": "Probability with equally likely outcomes",
+   "summary": "When all outcomes are equally likely, an event's probability is its number of outcomes divided by the total number of outcomes.",
+   "topicId": "probability-foundations",
+   "prereqs": [
+    "sample-space-and-events"
+   ],
+   "refs": [],
+   "difficulty": 1
+  },
+  {
+   "id": "joint-probability",
+   "title": "Joint probability of two events",
+   "summary": "P(A and B) is the probability that both events occur, which means the outcome lies in their intersection.",
+   "topicId": "probability-foundations",
+   "prereqs": [
+    "equally-likely-outcomes"
+   ],
+   "refs": [],
+   "difficulty": 1
+  },
+  {
+   "id": "partition-of-sample-space",
+   "title": "Partitions of the sample space",
+   "summary": "Events B1, ..., Bn partition the sample space when they are mutually exclusive and together cover every outcome.",
+   "topicId": "probability-foundations",
+   "prereqs": [
+    "sample-space-and-events"
+   ],
+   "refs": [
+    {
+     "tag": "S1",
+     "from": 1,
+     "to": 1
+    }
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "conditional-probability-definition",
+   "title": "Definition of conditional probability",
+   "summary": "P(A|B) = P(A and B) / P(B), which is defined only when P(B) > 0.",
+   "topicId": "conditional-probability",
+   "prereqs": [
+    "joint-probability"
+   ],
+   "refs": [
+    {
+     "tag": "S1",
+     "from": 1,
+     "to": 1
+    }
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "conditioning-as-restricting",
+   "title": "Conditioning as restricting the sample space",
+   "summary": "P(A|B) is the fraction of the outcomes where B happened that also have A.",
+   "topicId": "conditional-probability",
+   "prereqs": [
+    "conditional-probability-definition"
+   ],
+   "refs": [
+    {
+     "tag": "S1",
+     "from": 1,
+     "to": 1
+    }
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "computing-conditional-probability",
+   "title": "Computing conditional probabilities in simple experiments",
+   "summary": "Apply the definition to concrete experiments, such as finding that a fair die shows 6 given that it is even, which is 1/3.",
+   "topicId": "conditional-probability",
+   "prereqs": [
+    "conditioning-as-restricting"
+   ],
+   "refs": [
+    {
+     "tag": "S1",
+     "from": 1,
+     "to": 1
+    }
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "multiplication-rule",
+   "title": "The multiplication rule",
+   "summary": "Rearranging the definition gives P(A and B) = P(A|B)P(B) = P(B|A)P(A).",
+   "topicId": "conditional-probability",
+   "prereqs": [
+    "conditional-probability-definition"
+   ],
+   "refs": [
+    {
+     "tag": "S1",
+     "from": 1,
+     "to": 1
+    }
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "law-of-total-probability",
+   "title": "Law of total probability",
+   "summary": "If B1, ..., Bn partition the sample space, then P(A) is the sum over i of P(A|Bi)P(Bi).",
+   "topicId": "total-probability-and-bayes",
+   "prereqs": [
+    "multiplication-rule",
+    "partition-of-sample-space"
+   ],
+   "refs": [
+    {
+     "tag": "S1",
+     "from": 1,
+     "to": 1
+    }
+   ],
+   "difficulty": 3
+  },
+  {
+   "id": "bayes-theorem",
+   "title": "Bayes' theorem",
+   "summary": "P(B|A) = P(A|B)P(B) / P(A) reverses the direction of a conditional probability by combining the multiplication rule with total probability.",
+   "topicId": "total-probability-and-bayes",
+   "prereqs": [
+    "multiplication-rule",
+    "law-of-total-probability"
+   ],
+   "refs": [
+    {
+     "tag": "S1",
+     "from": 1,
+     "to": 1
+    }
+   ],
+   "difficulty": 3
+  },
+  {
+   "id": "prior-likelihood-posterior",
+   "title": "Prior, likelihood and posterior",
+   "summary": "In Bayes' theorem, P(B) is the prior, P(A|B) is the likelihood and P(B|A) is the updated posterior.",
+   "topicId": "total-probability-and-bayes",
+   "prereqs": [
+    "bayes-theorem"
+   ],
+   "refs": [
+    {
+     "tag": "S1",
+     "from": 1,
+     "to": 1
+    }
+   ],
+   "difficulty": 3
+  },
+  {
+   "id": "sensitivity-and-false-positives",
+   "title": "Sensitivity and false positive rate",
+   "summary": "Sensitivity is P(positive | disease) and the false positive rate is P(positive | no disease), and both are conditional probabilities going from condition to test result.",
+   "topicId": "total-probability-and-bayes",
+   "prereqs": [
+    "conditional-probability-definition"
+   ],
+   "refs": [
+    {
+     "tag": "S1",
+     "from": 1,
+     "to": 1
+    }
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "diagnostic-test-bayes",
+   "title": "Applying Bayes to diagnostic test problems",
+   "summary": "Compute P(disease | positive) by putting the prevalence, sensitivity and false positive rate into Bayes' theorem, with the denominator expanded by total probability.",
+   "topicId": "total-probability-and-bayes",
+   "prereqs": [
+    "prior-likelihood-posterior",
+    "sensitivity-and-false-positives"
+   ],
+   "refs": [
+    {
+     "tag": "S1",
+     "from": 1,
+     "to": 1
+    }
+   ],
+   "difficulty": 4
+  },
+  {
+   "id": "base-rate-effect",
+   "title": "Why the base rate matters",
+   "summary": "When a condition is rare, most positive results can be false positives even with an accurate test, so ignoring the prior gives badly wrong answers.",
+   "topicId": "total-probability-and-bayes",
+   "prereqs": [
+    "diagnostic-test-bayes"
+   ],
+   "refs": [
+    {
+     "tag": "S1",
+     "from": 1,
+     "to": 1
+    }
+   ],
+   "difficulty": 4
+  },
+  {
+   "id": "independence-definition",
+   "title": "Independent events",
+   "summary": "A and B are independent if P(A|B) = P(A), meaning that learning B happened does not change the probability of A.",
+   "topicId": "independence",
+   "prereqs": [
+    "conditional-probability-definition"
+   ],
+   "refs": [
+    {
+     "tag": "S1",
+     "from": 1,
+     "to": 1
+    }
+   ],
+   "difficulty": 2
+  },
+  {
+   "id": "independence-product-rule",
+   "title": "Product rule for independent events",
+   "summary": "Independence is equivalent to P(A and B) = P(A)P(B), which is the multiplication rule with P(A|B) replaced by P(A).",
+   "topicId": "independence",
+   "prereqs": [
+    "independence-definition",
+    "multiplication-rule"
+   ],
+   "refs": [
+    {
+     "tag": "S1",
+     "from": 1,
+     "to": 1
+    }
+   ],
+   "difficulty": 3
+  },
+  {
+   "id": "independent-vs-mutually-exclusive",
+   "title": "Independence versus mutual exclusivity",
+   "summary": "Mutually exclusive events with positive probabilities are never independent, because one occurring forces the other's probability to zero.",
+   "topicId": "independence",
+   "prereqs": [
+    "independence-product-rule",
+    "partition-of-sample-space"
+   ],
+   "refs": [
+    {
+     "tag": "S1",
+     "from": 1,
+     "to": 1
+    }
+   ],
+   "difficulty": 3
+  }
+ ],
+ "builtAt": 1795120927024
+}

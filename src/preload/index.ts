@@ -11,6 +11,7 @@ const api = {
     list: call('subjects:list'),
     get: call('subjects:get'),
     create: call('subjects:create'),
+    createSample: call('subjects:createSample'),
     update: call('subjects:update'),
     delete: call('subjects:delete'),
     resetMastery: call('subjects:resetMastery')
@@ -53,6 +54,7 @@ const api = {
   whisper: {
     download: call('whisper:download'),
     transcribe: call('whisper:transcribe'),
+    ready: call('whisper:ready'),
     onProgress: (cb: (p: { file: string; frac: number }) => void) => {
       const h = (_: unknown, p: { file: string; frac: number }) => cb(p)
       ipcRenderer.on('whisper-progress', h)
@@ -61,6 +63,7 @@ const api = {
       }
     }
   },
+  claudeCode: { status: call('claudeCode:status'), setup: call('claudeCode:setup') },
   openData: call('app:openData'),
   onEvent: (cb: (ev: AppEvent) => void) => {
     const h = (_: unknown, ev: AppEvent) => cb(ev)

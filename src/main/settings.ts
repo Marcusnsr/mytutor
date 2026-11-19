@@ -8,8 +8,9 @@ interface StoredSettings extends Omit<Settings, 'hasApiKey'> {
 }
 
 const DEFAULTS: Omit<Settings, 'hasApiKey'> = {
-  engine: 'api',
+  engine: 'claude-code',
   developerMode: false,
+  tourDone: false,
   tutorModel: 'claude-opus-5-5',
   utilityModel: 'claude-haiku-5-5',
   claudeCodeModel: 'opus',
@@ -37,9 +38,7 @@ function writeStored(s: StoredSettings) {
 
 export function getSettings(): Settings {
   const { apiKeyEnc, ...rest } = readStored()
-  // The Claude Code engine is only available with developer options on.
-  const engine = rest.developerMode ? rest.engine : 'api'
-  return { ...rest, engine, hasApiKey: !!apiKeyEnc }
+  return { ...rest, hasApiKey: !!apiKeyEnc }
 }
 
 export function updateSettings(patch: Partial<Settings>): Settings {

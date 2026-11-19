@@ -7,7 +7,9 @@ import { SubjectView, type SubjectTab } from './components/SubjectView'
 import { SessionView } from './components/SessionView'
 import { ExamView } from './components/ExamView'
 import { SettingsModal } from './components/SettingsModal'
-import { ConnectModal } from './components/ConnectModal'
+import { ConnectModal, isConnected, useClaudeCodeStatus } from './components/ConnectModal'
+import { Tour } from './components/Tour'
+import logo from './assets/logo.png'
 import { Modal, pctColor } from './components/ui'
 
 type Route =
@@ -27,7 +29,10 @@ export function App() {
   const [showSettings, setShowSettings] = useState(false)
   const [showNew, setShowNew] = useState(false)
   const [showConnect, setShowConnect] = useState(false)
-  const connected = !!settings && (settings.engine === 'claude-code' || settings.hasApiKey)
+  const [showTour, setShowTour] = useState(false)
+  const cc = useClaudeCodeStatus(showConnect || showTour)
+  const connected = isConnected(settings, cc.status)
+  const ccKnown = settings?.engine !== 'claude-code' || cc.status != null
 
   const subjectId = route.view === 'home' ? null : route.subjectId
   const loadSubjects = useCallback(() => void api.subjects.list().then(setSubjects), [])
@@ -37,8 +42,8 @@ export function App() {
     void api.settings.get().then((s) => {
       setSettings(s)
       configureVoice(s.voiceName, s.speechRate)
-      // First launch: ask the user to connect their own Anthropic account.
-      if (s.engine !== 'claude-code' && !s.hasApiKey) setShowConnect(true)
+      // First launch: the welcome tour (which includes connecting).
+      if (!s.tourDone) setShowTour(true)
     })
   }, [loadSubjects])
 
@@ -93,7 +98,7 @@ export function App() {
             <Plus size={14} />
           </button>
         </div>
-        <div className="sidebar-scroll">
+        <div className="sidebar-scroll" data-tour="subjects">
           {subjects.map((s) => (
             <button key={s.id} className={`side-item ${subjectId === s.id ? 'active' : ''}`} onClick={() => openSubject(s.id)}>
               <span className="dot" style={{ background: pctColor(s.overall) }} />
@@ -103,18 +108,20 @@ export function App() {
           ))}
           {subjects.length === 0 && <div className="hint" style={{ padding: '6px 10px' }}>No subjects yet.</div>}
         </div>
-        <button className="side-item" onClick={() => setShowSettings(true)}>
+        <button className="side-item" data-tour="settings" onClick={() => setShowSettings(true)}>
           <Gear size={14} className="faint" />
           <span className="grow">Settings</span>
-          {settings && <span className="meta">{settings.engine === 'claude-code' ? 'Claude Code' : connected ? '' : 'Not connected'}</span>}
+          {settings && ccKnown && <span className="meta">{!connected ? 'Not connected' : settings.engine === 'claude-code' ? 'Subscription' : 'API key'}</span>}
         </button>
       </aside>
 
       <main className="main">
-        {settings && !connected && (
+        {settings && ccKnown && !connected && !showTour && (
           <div className="row" style={{ padding: '8px 20px', background: 'var(--amber-dim)', borderBottom: '1px solid var(--line)' }}>
             <span className="grow" style={{ color: 'var(--amber)' }}>
-              Connect your Anthropic account to start learning. Until then the tutor can't read your material or teach.
+              {settings.engine === 'claude-code'
+              ? 'Sign in with your Claude subscription to start learning. Until then the tutor can’t read your material or teach.'
+              : 'Connect your Anthropic API key to start learning. Until then the tutor can’t read your material or teach.'}
             </span>
             <button className="btn sm" onClick={() => setShowConnect(true)}>
               Connect…
@@ -158,14 +165,35 @@ export function App() {
             setShowSettings(false)
             setShowConnect(true)
           }}
+          onTour={() => {
+            setShowSettings(false)
+            setShowTour(true)
+          }}
         />
       )}
-      {showConnect && (
+      {showTour && settings && (
+        <Tour
+          ctx={{
+            settings,
+            subjects,
+            setSettings,
+            openSubject: (id, tab) => openSubject(id, tab),
+            newSubject: () => setShowNew(true)
+          }}
+          onFinish={(skipped) => {
+            setShowTour(false)
+            void cc.refresh()
+            if (skipped && !connected) setShowConnect(true)
+          }}
+        />
+      )}
+      {showConnect && settings && (
         <ConnectModal
-          onClose={() => setShowConnect(false)}
-          onConnected={(s) => {
-            setSettings(s)
+          settings={settings!}
+          onSettings={setSettings}
+          onClose={() => {
             setShowConnect(false)
+            void cc.refresh()
           }}
         />
       )}
@@ -189,6 +217,7 @@ function Home({ onNew, hasSubjects }: { onNew: () => void; hasSubjects: boolean 
       <div className="titlebar drag" />
       <div className="content" style={{ display: 'grid', placeItems: 'center' }}>
         <div style={{ maxWidth: 440, textAlign: 'center', padding: 24 }}>
+          <img src={logo} alt="" width={88} height={88} style={{ display: 'block', margin: '0 auto 12px' }} />
           <div style={{ fontSize: 22, fontWeight: 600, marginBottom: 8 }}>MyTutor</div>
           <p className="muted" style={{ marginTop: 0, lineHeight: 1.6 }}>
             A private tutor for your own material. It finds the edge of what you know, plans the shortest path to your goal,

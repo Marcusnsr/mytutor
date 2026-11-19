@@ -9,6 +9,8 @@ A local-first desktop tutor (macOS) that teaches you from your own material.
 5. **Practice**: adaptive problems with a hint ladder; outcomes feed mastery.
 6. **Mock exams**: timed, mixed multiple-choice and written answers, graded with partial credit.
 
+On first launch a short **welcome tour** connects your Claude subscription (or an API key), adds a free sample subject ("Probability", with its concept map pre-built) and walks through every screen. Skip it any time; replay it from Settings.
+
 The dashboard shows mastery per topic and concept, what to learn next, what is due for review, and a day-by-day study plan up to your exam date.
 
 ## Running it
@@ -23,16 +25,23 @@ npm run dist         # build a .dmg into dist/ (unsigned)
 
 ### Connecting to Claude
 
-Every user connects **their own** Anthropic account. Nothing runs on the developer's account.
+Every user connects **their own** Claude account; nothing runs on anyone else's. The welcome tour (or *Settings → Claude connection*) offers two ways:
 
-On first launch MyTutor asks for an Anthropic API key: create one at [console.anthropic.com](https://console.anthropic.com/settings/keys), paste it in, and the app verifies it with Anthropic (a free call) before saving it, encrypted, in the macOS keychain. Opus 5.5 tutors by default and Haiku 5.5 does utility work; both can be changed in Settings. Each session shows an estimated cost.
+- **Claude subscription (default).** Uses the Claude plan you already pay for (Pro, Max, Team…; the free plan doesn't include Claude Code), so there's no extra cost; usage counts toward your plan's limits. MyTutor drives the [Claude Code](https://code.claude.com/docs/en/setup) installed on your Mac. *Install and sign in* opens Terminal, runs the official installer if needed (`curl -fsSL https://claude.ai/install.sh | bash`) and starts the browser sign-in (`claude auth login`). MyTutor never sees your credentials; it only reads `claude auth status`. For the tutor, Claude Code's built-in tools, CLAUDE.md files, MCP servers and claude.ai connectors are all disabled, so it only sees MyTutor's own tools. Claude Code keeps a copy of each tutor conversation under `~/.claude/projects/` (that is how sessions resume).
+- **Anthropic API key.** Pay-as-you-go with a key from [console.anthropic.com](https://console.anthropic.com/settings/keys). It's verified with Anthropic (free) and stored encrypted in the macOS keychain. Each session shows an estimated cost.
 
-**Developer option: local Claude Code.** Under *Settings → Developer options* you can switch the engine to the Claude Code installed on your Mac, which runs on your own Claude subscription instead of API credits. This is for personal testing only. Anthropic does not allow apps to offer claude.ai / subscription login to their users, so it is off by default and should not be offered to others. With it on, the tutor's built-in tools, CLAUDE.md files, MCP servers and claude.ai connectors are all disabled; it only sees MyTutor's own tools. Claude Code keeps its own copy of each tutor conversation under `~/.claude/projects/` (that is how sessions resume).
+> **Before going public:** Anthropic's Agent SDK terms say third-party apps may not offer claude.ai (subscription) login to their users without prior approval. Using it for personal, non-commercial testing among friends is a grey zone; before a public or paid release, get Anthropic's approval or make API keys the default.
 
-### Dictation and read-aloud (free, local)
+### Dictation and read-aloud (free, on-device)
 
-- Dictation uses [whisper.cpp](https://github.com/ggml-org/whisper.cpp): `brew install whisper-cpp`, then download a model in Settings. Audio never leaves the Mac. Press ⌘D in a session to dictate.
+- Dictation uses [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (MIT), **bundled inside the app** for both Apple Silicon (with Metal GPU acceleration) and Intel. Nothing to install: the first time you press the mic, the English speech model (~150 MB) downloads automatically. Audio never leaves the Mac. ⌘D dictates in a session.
 - Read-aloud uses the macOS system voices.
+
+### Installing on another Mac
+
+`npm run dist` builds two installers in `dist/`: `MyTutor-<version>-arm64.dmg` (Apple Silicon, M1 and newer) and `MyTutor-<version>-x64.dmg` (Intel). The builds are unsigned, so the first launch needs **System Settings → Privacy & Security → Open Anyway** (or `xattr -dr com.apple.quarantine /Applications/MyTutor.app` if macOS says the app is "damaged").
+
+The bundled whisper binaries live in `resources/bin/{arm64,x64}/`. They were built from whisper.cpp v1.9.5 with `-DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0`, plus Metal for arm64. The app icon is `build/icon.svg` (exported to `build/icon.icns`).
 
 ## How mastery works
 

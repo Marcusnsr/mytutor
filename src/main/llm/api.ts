@@ -11,7 +11,7 @@ type Msg = Anthropic.Beta.BetaMessageParam
 
 function client() {
   const key = getApiKey()
-  if (!key) throw new Error("MyTutor isn't connected to Claude yet. Open Settings → Claude connection and connect your Anthropic API key.")
+  if (!key) throw new Error("No API key saved. Open Settings → Claude connection and either connect a key or switch to your Claude subscription.")
   return new Anthropic({ apiKey: key })
 }
 

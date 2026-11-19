@@ -3,12 +3,14 @@ import type { Settings } from '@shared/types'
 import { api, errText, type Status } from '../api'
 import { configureVoice, englishVoices, speak } from '../speech'
 import { Modal } from './ui'
+import { ConnectPanel } from './ConnectModal'
 
 export function SettingsModal(props: {
   settings: Settings
   onChange: (s: Settings) => void
   onClose: () => void
   onConnect: () => void
+  onTour: () => void
 }) {
   const { settings: s } = props
   const [status, setStatus] = useState<Status | null>(null)
@@ -36,24 +38,18 @@ export function SettingsModal(props: {
   return (
     <Modal title="Settings" onClose={props.onClose} wide footer={<button className="btn primary" onClick={props.onClose}>Done</button>}>
       <div className="section-title">Claude connection</div>
+      <ConnectPanel settings={s} onSettings={props.onChange} />
       {s.engine === 'claude-code' ? (
-        <div className="hint" style={{ marginBottom: 4 }}>
-          Using your local Claude Code (developer mode). Switch back under Developer options below.
+        <div className="row" style={{ marginTop: 12 }}>
+          <span className="label" style={{ width: 90 }}>Model</span>
+          <select className="select" style={{ width: 200 }} value={s.claudeCodeModel} onChange={(e) => void set({ claudeCodeModel: e.target.value })}>
+            <option value="opus">Opus (best teaching)</option>
+            <option value="sonnet">Sonnet (uses less of your limit)</option>
+            <option value="haiku">Haiku (fastest)</option>
+          </select>
         </div>
       ) : (
-        <div className="col">
-          <div className="row">
-            <span className="dot" style={{ background: s.hasApiKey ? 'var(--green)' : 'var(--red)' }} />
-            <span className="grow">{s.hasApiKey ? 'Connected with your Anthropic API key' : 'Not connected'}</span>
-            <button className="btn" onClick={props.onConnect}>
-              {s.hasApiKey ? 'Replace key…' : 'Connect…'}
-            </button>
-            {s.hasApiKey && (
-              <button className="btn ghost" onClick={async () => props.onChange(await api.settings.setApiKey(null))}>
-                Disconnect
-              </button>
-            )}
-          </div>
+        <div className="col" style={{ marginTop: 12 }}>
           <div className="row">
             <span className="label" style={{ width: 90 }}>Tutor model</span>
             <select className="select" value={s.tutorModel} onChange={(e) => void set({ tutorModel: e.target.value })}>
@@ -69,7 +65,14 @@ export function SettingsModal(props: {
               <option value="claude-sonnet-5-5">Claude Sonnet 5.5</option>
             </select>
           </div>
-          <div className="hint">The utility model transcribes images and outlines very large sources.</div>
+          {s.hasApiKey && (
+            <div className="row">
+              <span className="hint grow">An API key is saved in your keychain.</span>
+              <button className="btn ghost sm" onClick={async () => props.onChange(await api.settings.setApiKey(null))}>
+                Remove key
+              </button>
+            </div>
+          )}
         </div>
       )}
       <div className="row" style={{ marginTop: 12 }}>
@@ -109,9 +112,12 @@ export function SettingsModal(props: {
         <>
           <div className="hint" style={{ marginBottom: 8 }}>
             {status.whisper.binary ? (
-              <>Speech is transcribed on this Mac with whisper.cpp; audio never leaves the computer.</>
+              <>
+                Speech is transcribed on this Mac with whisper.cpp; audio never leaves the computer. The model downloads
+                automatically the first time you press the mic.
+              </>
             ) : (
-              <span style={{ color: 'var(--red)' }}>whisper.cpp not found. Install it with `brew install whisper-cpp`.</span>
+              <span style={{ color: 'var(--red)' }}>The speech engine is missing from this copy of MyTutor. Reinstall the app.</span>
             )}
           </div>
           {status.whisper.models.map((m) => (
@@ -185,58 +191,17 @@ export function SettingsModal(props: {
       <div className="hint" style={{ marginTop: 6 }}>Tip: macOS has better "Enhanced" and "Premium" voices under System Settings → Accessibility → Spoken Content.</div>
 
       <div className="divider" style={{ margin: '20px 0 16px' }} />
-      <div className="section-title">Developer options</div>
-      <label className="row">
-        <input
-          type="checkbox"
-          checked={s.developerMode}
-          onChange={(e) => void set(e.target.checked ? { developerMode: true } : { developerMode: false, engine: 'api' })}
-        />
-        Show developer options
-      </label>
-      {s.developerMode && (
-        <div className="card card-pad" style={{ marginTop: 10, background: 'var(--bg-sunk)' }}>
-          <div className="label" style={{ marginBottom: 6 }}>Engine</div>
-          <label className="row" style={{ padding: '3px 0' }}>
-            <input type="radio" checked={s.engine === 'api'} onChange={() => void set({ engine: 'api' })} />
-            Anthropic API key
-          </label>
-          <label className="row" style={{ padding: '3px 0', alignItems: 'flex-start' }}>
-            <input type="radio" checked={s.engine === 'claude-code'} onChange={() => void set({ engine: 'claude-code' })} style={{ marginTop: 3 }} />
-            <span className="grow">
-              Local Claude Code, on your own subscription
-              <span className="hint" style={{ display: 'block' }}>
-                For testing on your own Mac only. It uses the Claude Code you're logged into and counts toward your plan's
-                limits. Anthropic doesn't allow apps to offer Claude subscription login to their users, so other people should
-                connect with an API key.{' '}
-                {status &&
-                  (status.claudeCode.installed ? (
-                    <span style={{ color: 'var(--green)' }}>Found {status.claudeCode.version ?? status.claudeCode.path}.</span>
-                  ) : (
-                    <span style={{ color: 'var(--red)' }}>Claude Code not found.</span>
-                  ))}
-              </span>
-            </span>
-          </label>
-          {s.engine === 'claude-code' && (
-            <div className="row" style={{ marginTop: 8 }}>
-              <span className="label" style={{ width: 90 }}>Model</span>
-              <select className="select" style={{ width: 160 }} value={s.claudeCodeModel} onChange={(e) => void set({ claudeCodeModel: e.target.value })}>
-                <option value="opus">Opus</option>
-                <option value="sonnet">Sonnet</option>
-                <option value="haiku">Haiku</option>
-              </select>
-            </div>
-          )}
-        </div>
-      )}
-
-      <div className="divider" style={{ margin: '20px 0 16px' }} />
       <div className="section-title">Data</div>
       <div className="row">
         <span className="hint grow">Everything (sources, sessions, mastery) is stored as plain files on this Mac.</span>
         <button className="btn" onClick={() => void api.openData()}>
           Open data folder
+        </button>
+      </div>
+      <div className="row" style={{ marginTop: 10 }}>
+        <span className="hint grow">New here, or showing a friend around?</span>
+        <button className="btn" onClick={props.onTour}>
+          Show the tour again
         </button>
       </div>
     </Modal>

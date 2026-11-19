@@ -10,8 +10,8 @@ import { getSettings, setApiKey, updateSettings } from './settings'
 import { addSources, buildConceptMap, removeSource, SUPPORTED_EXT } from './ingest'
 import * as tutor from './tutor/session'
 import { createExam, saveExamAnswers, submitExam } from './exam'
-import { downloadModel, transcribe, whisperStatus } from './whisper'
-import { claudeCodeStatus } from './llm/claudecode'
+import { downloadModel, transcribe, whisperReady, whisperStatus } from './whisper'
+import { claudeCodeStatus, openClaudeSetup } from './llm/claudecode'
 import { verifyApiKey } from './llm/api'
 import { engineFor } from './llm'
 import { emit } from './events'
@@ -94,6 +94,28 @@ function registerIpc() {
     emit({ type: 'subject', subject: s })
     emit({ type: 'subjects-changed' })
     return s
+  })
+  // A ready-made subject (notes + concept map) so new users can explore for free.
+  handle('subjects:createSample', async () => {
+    const dir = app.isPackaged ? path.join(process.resourcesPath, 'sample') : path.join(app.getAppPath(), 'resources', 'sample')
+    const fs = await import('node:fs')
+    const map = JSON.parse(fs.readFileSync(path.join(dir, 'map.json'), 'utf8'))
+    const s: Subject = {
+      id: nanoid(12),
+      name: 'Probability (sample)',
+      goal: "Understand conditional probability and Bayes' theorem well enough to solve exam problems",
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      examDate: null,
+      sources: [],
+      map: { ...map, builtAt: Date.now() },
+      mapStatus: 'ready',
+      mastery: {},
+      usage: emptyUsage()
+    }
+    store.saveSubject(s)
+    emit({ type: 'subjects-changed' })
+    return addSources(s.id, [path.join(dir, 'bayes-notes.pdf')])
   })
   handle('subjects:delete', (id: string) => {
     store.deleteSubject(id)
@@ -201,7 +223,10 @@ function registerIpc() {
     await downloadModel(file, (f) => wins.forEach((w) => w.webContents.send('whisper-progress', { file, frac: f })))
     return whisperStatus()
   })
+  handle('claudeCode:status', () => claudeCodeStatus())
+  handle('claudeCode:setup', () => openClaudeSetup())
   handle('whisper:transcribe', (wav: Uint8Array) => transcribe(wav))
+  handle('whisper:ready', () => whisperReady())
   handle('app:openData', () => shell.openPath(store.dataDir()))
 }
 
@@ -213,6 +238,14 @@ app.whenReady().then(async () => {
     void systemPreferences.askForMediaAccess('microphone').catch(() => false)
   }
   registerIpc()
+  // Packaged builds get the icon from the bundle; in development set it on the Dock.
+  if (!app.isPackaged && process.platform === 'darwin') {
+    try {
+      app.dock?.setIcon(path.join(app.getAppPath(), 'build', 'icon.png'))
+    } catch {
+      /* cosmetic */
+    }
+  }
   createWindow()
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()

@@ -29,7 +29,7 @@ export function SubjectView(props: {
     <>
       <div className="titlebar drag">
         <h1>{subject.name}</h1>
-        <div className="tabs no-drag" style={{ marginLeft: 12 }}>
+        <div className="tabs no-drag" style={{ marginLeft: 12 }} data-tour="tabs">
           {(
             [
               ['overview', 'Overview'],
@@ -45,7 +45,7 @@ export function SubjectView(props: {
           ))}
         </div>
         <div className="spacer" />
-        <div className="row no-drag">
+        <div className="row no-drag" data-tour="actions">
           <button className="btn" disabled={!ready} onClick={() => start('assess')} title="Map what you already know">
             <Target size={14} /> Assess
           </button>
@@ -116,7 +116,7 @@ function Overview(props: {
   const total = subject.map.concepts.length
   const order: ConceptStatus[] = ['mastered', 'learning', 'review', 'gap', 'unassessed']
   return (
-    <div className="dash">
+    <div className="dash" data-tour="dashboard">
       <div className="col" style={{ gap: 20 }}>
         <div className="card card-pad">
           <div className="hero">
@@ -316,7 +316,7 @@ function GettingStarted({ subject, setTab }: { subject: Subject; setTab: (t: Sub
   }
   const building = busy || subject.mapStatus === 'building'
   return (
-    <div style={{ maxWidth: 560, margin: '40px auto' }}>
+    <div style={{ maxWidth: 560, margin: '40px auto' }} data-tour="dashboard">
       <h2 style={{ fontSize: 20, fontWeight: 600, margin: '0 0 6px' }}>Set up {subject.name}</h2>
       <p className="muted" style={{ marginTop: 0 }}>
         MyTutor teaches from your own material. Add it, let the tutor map out the subject, then find out where you stand.
@@ -396,6 +396,7 @@ function Sources({ subject }: { subject: Subject }) {
   return (
     <div className="col" style={{ gap: 18 }}>
       <div
+        data-tour="sources"
         className={`dropzone ${over ? 'over' : ''}`}
         onDragOver={(e) => {
           e.preventDefault()
@@ -474,7 +475,12 @@ function MapTab({ subject, start }: { subject: Subject; start: (k: SessionKind, 
   const [sel, setSel] = useState<string | null>(null)
   const [topic, setTopic] = useState<string>('all')
   const map = subject.map
-  if (!map) return <div className="empty"><h3>No concept map yet</h3>Add sources and build the map first.</div>
+  if (!map)
+    return (
+      <div className="empty" data-tour="map">
+        <h3>No concept map yet</h3>Add sources and build the map first.
+      </div>
+    )
   const now = Date.now()
   const concepts = map.concepts.filter((c) => topic === 'all' || c.topicId === topic)
   const ids = new Set(concepts.map((c) => c.id))
@@ -498,7 +504,7 @@ function MapTab({ subject, start }: { subject: Subject; start: (k: SessionKind, 
         <span className="hint grow">Arrows point from a prerequisite to what builds on it. Click a concept for details.</span>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: selected ? 'minmax(0,1fr) 300px' : '1fr', gap: 16 }}>
-        <div className="graph-wrap" style={{ height: 'calc(100vh - 200px)' }}>
+        <div className="graph-wrap" style={{ height: 'calc(100vh - 200px)' }} data-tour="map">
           <Graph nodes={nodes} edges={edges} selected={sel} onSelect={setSel} />
         </div>
         {selected && (

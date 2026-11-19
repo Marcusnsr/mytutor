@@ -54,12 +54,17 @@ export function MicButton({ onText, size = 'sm', title }: { onText: (t: string) 
         </span>
       )}
       {d.state === 'transcribing' && <span className="spinner" title="Transcribing locally…" />}
+      {d.state === 'downloading' && (
+        <span className="hint num" title="Downloading the on-device speech model (one time)">
+          Getting speech model… {Math.round(d.progress * 100)}%
+        </span>
+      )}
       <button
         type="button"
         className={`btn ghost icon ${size === 'sm' ? 'sm' : ''}`}
         title={title ?? (d.state === 'recording' ? 'Stop dictation' : 'Dictate (local Whisper)')}
         onClick={d.toggle}
-        disabled={d.state === 'transcribing'}
+        disabled={d.state === 'transcribing' || d.state === 'downloading'}
         data-mic
       >
         {d.state === 'recording' ? <span className="rec" /> : <Mic size={size === 'sm' ? 14 : 16} />}

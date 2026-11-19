@@ -29,7 +29,7 @@ function workDir() {
   return dir
 }
 
-function childEnv(): Record<string, string> {
+export function childEnv(): Record<string, string> {
   const env: Record<string, string> = {}
   for (const [k, v] of Object.entries(process.env)) if (v != null) env[k] = v
   // Never let an exported API key silently switch billing away from the subscription.
@@ -80,16 +80,73 @@ function baseOptions(signal?: AbortSignal) {
   }
 }
 
-export async function claudeCodeStatus(): Promise<{ installed: boolean; path?: string; version?: string }> {
+export interface ClaudeCodeStatus {
+  installed: boolean
+  path?: string
+  version?: string
+  loggedIn: boolean
+  /** e.g. "pro", "max" for a Claude subscription. */
+  plan?: string
+  /** "claude.ai" (subscription) or "console" (API billing). */
+  authMethod?: string
+}
+
+export async function claudeCodeStatus(): Promise<ClaudeCodeStatus> {
   const p = claudePath()
-  if (!p) return { installed: false }
+  if (!p) return { installed: false, loggedIn: false }
+  const { execFile } = await import('node:child_process')
+  const run = (args: string[]) =>
+    new Promise<string>((resolve) =>
+      execFile(p, args, { timeout: 10_000, env: childEnv() }, (_err, stdout) => resolve(String(stdout ?? '')))
+    )
+  const [version, auth] = await Promise.all([run(['--version']), run(['auth', 'status'])])
+  let info: { loggedIn?: boolean; subscriptionType?: string; authMethod?: string } = {}
   try {
-    const { execFileSync } = await import('node:child_process')
-    const version = execFileSync(p, ['--version'], { timeout: 5000 }).toString().trim()
-    return { installed: true, path: p, version }
+    info = JSON.parse(auth.slice(auth.indexOf('{')))
   } catch {
-    return { installed: true, path: p }
+    /* older CLI without JSON status */
   }
+  return {
+    installed: true,
+    path: p,
+    version: version.trim() || undefined,
+    loggedIn: !!info.loggedIn,
+    plan: info.subscriptionType,
+    authMethod: info.authMethod
+  }
+}
+
+/** Open Terminal with a script that installs Claude Code (if missing) and starts
+ * the browser sign-in. The user sees every step; MyTutor never touches their
+ * credentials, it only reads `claude auth status` afterwards. */
+export async function openClaudeSetup(): Promise<void> {
+  const os = await import('node:os')
+  const { shell } = await import('electron')
+  const script = path.join(os.tmpdir(), 'mytutor-claude-setup.command')
+  fs.writeFileSync(
+    script,
+    `#!/bin/bash
+clear
+echo "MyTutor: setting up Claude Code"
+echo "--------------------------------"
+CLAUDE="$HOME/.local/bin/claude"
+if ! command -v claude >/dev/null 2>&1 && [ ! -x "$CLAUDE" ]; then
+  echo "Installing Claude Code (official installer from claude.ai)..."
+  curl -fsSL https://claude.ai/install.sh | bash || { echo; echo "Install failed. Check your internet connection and try again."; read -n 1; exit 1; }
+fi
+command -v claude >/dev/null 2>&1 && CLAUDE="$(command -v claude)"
+echo
+echo "Signing in with your Claude account. Your browser will open:"
+echo "log in and approve, then come back here."
+echo
+"$CLAUDE" auth login --claudeai
+echo
+echo "Done. You can close this window and go back to MyTutor."
+`,
+    { mode: 0o755 }
+  )
+  const err = await shell.openPath(script)
+  if (err) throw new Error(`Could not open Terminal: ${err}`)
 }
 
 export const claudeCodeEngine: Engine = {

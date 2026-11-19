@@ -50,7 +50,7 @@ function wav(pcm: Int16Array): Uint8Array {
   return new Uint8Array(buf)
 }
 
-export type DictationState = 'idle' | 'recording' | 'transcribing'
+export type DictationState = 'idle' | 'downloading' | 'recording' | 'transcribing'
 
 /** Only one microphone recording at a time across the whole app. */
 let activeStop: (() => void) | null = null
@@ -58,6 +58,7 @@ let activeStop: (() => void) | null = null
 export function useDictation(onText: (text: string) => void) {
   const [state, setState] = useState<DictationState>('idle')
   const [error, setError] = useState<string | null>(null)
+  const [progress, setProgress] = useState(0)
   const ref = useRef<{ stream: MediaStream; ctx: AudioContext; chunks: Float32Array[]; node: ScriptProcessorNode } | null>(
     null
   )
@@ -91,6 +92,25 @@ export function useDictation(onText: (text: string) => void) {
   const start = useCallback(async () => {
     setError(null)
     activeStop?.()
+    // First use: fetch the speech model (~150 MB, once) before recording.
+    try {
+      const ready = await api.whisper.ready()
+      if (!ready.modelInstalled) {
+        setState('downloading')
+        setProgress(0)
+        const off = api.whisper.onProgress((p) => p.file === ready.model && setProgress(p.frac))
+        try {
+          await api.whisper.download(ready.model)
+        } finally {
+          off()
+        }
+        setState('idle')
+      }
+    } catch (e) {
+      setState('idle')
+      setError(`Could not download the speech model: ${errText(e)}`)
+      return
+    }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true }
@@ -117,7 +137,7 @@ export function useDictation(onText: (text: string) => void) {
   }, [state, start, stop])
 
   useEffect(() => () => void stop(), [stop])
-  return { state, error, toggle, start, stop }
+  return { state, error, progress, toggle, start, stop }
 }
 
 // ---------- read aloud ----------

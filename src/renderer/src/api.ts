@@ -19,8 +19,17 @@ declare global {
 
 const w = () => window.api
 
+export interface ClaudeCodeStatus {
+  installed: boolean
+  path?: string
+  version?: string
+  loggedIn: boolean
+  plan?: string
+  authMethod?: string
+}
+
 export interface Status {
-  claudeCode: { installed: boolean; path?: string; version?: string }
+  claudeCode: ClaudeCodeStatus
   whisper: { binary: string | null; models: { file: string; label: string; installed: boolean }[]; selected: string }
   dataDir: string
 }
@@ -31,6 +40,7 @@ export const api = {
     get: (id: string) => w().subjects.get(id) as Promise<Subject>,
     create: (input: { name: string; goal: string; examDate: string | null }) =>
       w().subjects.create(input) as Promise<Subject>,
+    createSample: () => w().subjects.createSample() as Promise<Subject>,
     update: (id: string, patch: Partial<Pick<Subject, 'name' | 'goal' | 'examDate'>>) =>
       w().subjects.update(id, patch) as Promise<Subject>,
     delete: (id: string) => w().subjects.delete(id) as Promise<void>,
@@ -83,7 +93,12 @@ export const api = {
   whisper: {
     download: (file: string) => w().whisper.download(file) as Promise<Status['whisper']>,
     transcribe: (wav: Uint8Array) => w().whisper.transcribe(wav) as Promise<string>,
+    ready: () => w().whisper.ready() as Promise<{ binary: boolean; model: string; modelInstalled: boolean }>,
     onProgress: (cb: (p: { file: string; frac: number }) => void) => w().whisper.onProgress(cb)
+  },
+  claudeCode: {
+    status: () => w().claudeCode.status() as Promise<ClaudeCodeStatus>,
+    setup: () => w().claudeCode.setup() as Promise<void>
   },
   openData: () => w().openData() as Promise<void>,
   onEvent: (cb: (ev: AppEvent) => void) => w().onEvent(cb)
