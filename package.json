@@ -1,0 +1,67 @@
+{
+  "name": "mytutor",
+  "productName": "MyTutor",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "A local-first AI tutor that teaches you from your own material.",
+  "main": "out/main/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "dist": "electron-vite build && electron-builder --mac --arm64"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.328",
+    "@anthropic-ai/sdk": "^1.11.0",
+    "nanoid": "^3.3.20",
+    "pdfjs-dist": "^6.5.438",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/dagre": "^0.7.54",
+    "@types/dompurify": "^3.0.5",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "rehype-katex": "^7.0.1",
+    "katex": "^0.19.1",
+    "dompurify": "^3.4.18",
+    "dagre": "^0.8.5",
+    "mermaid": "^12.3.0",
+    "lucide-react": "^1.76.0"
+  },
+  "build": {
+    "appId": "dk.mytutor.app",
+    "productName": "MyTutor",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "out/**",
+      "!node_modules/@anthropic-ai/claude-agent-sdk-darwin-*/**",
+      "!node_modules/@napi-rs/**"
+    ],
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.education",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "MyTutor uses the microphone for dictation. Audio is transcribed locally on your Mac."
+      }
+    }
+  }
+}

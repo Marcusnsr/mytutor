@@ -1,0 +1,26 @@
+Lecture 4: Conditional Probability and Bayes' Theorem
+
+1. Conditional probability
+The conditional probability of A given B is defined as P(A|B) = P(A and B) / P(B), for P(B) > 0.
+It answers: among the outcomes where B happened, what fraction also have A?
+Example: roll a fair die. Let A = "roll is 6", B = "roll is even". P(A|B) = (1/6)/(1/2) = 1/3.
+
+2. The multiplication rule
+Rearranging the definition: P(A and B) = P(A|B) P(B) = P(B|A) P(A).
+
+3. Law of total probability
+If B1, ..., Bn partition the sample space, then P(A) = sum over i of P(A|Bi) P(Bi).
+
+4. Bayes' theorem
+Combining the multiplication rule and total probability:
+P(B|A) = P(A|B) P(B) / P(A).
+P(B) is the prior, P(A|B) the likelihood, P(B|A) the posterior.
+
+5. Worked example: medical test
+A disease affects 1% of people. A test detects it 99% of the time (sensitivity) and has a 5% false positive rate.
+Given a positive test, P(disease | positive) = 0.99*0.01 / (0.99*0.01 + 0.05*0.99) = 0.0099/0.0594 = about 0.167.
+Most positives are false positives because the disease is rare: the base rate matters.
+
+6. Independence
+A and B are independent if P(A|B) = P(A), equivalently P(A and B) = P(A)P(B).
+Independence is not the same as being mutually exclusive.
