@@ -9,6 +9,7 @@ import type { ToolDef } from '../llm/engine'
 import { readSourcePages, searchSources } from '../ingest'
 import { appendEvidence, getSubject, updateSubject } from '../store'
 import { emit } from '../events'
+import { shuffleOptions } from '@shared/shuffle'
 
 export interface ToolCtx {
   session: Session
@@ -132,7 +133,7 @@ export function buildTools(ctx: ToolCtx): ToolDef[] {
       format: z.enum(['mcq', 'open']),
       question: z.string().describe('Markdown + LaTeX'),
       options: z.array(z.string()).optional().describe('mcq only: 3-5 bare claims'),
-      explanation: z.string().optional().describe('mcq only: why the correct option is correct, reasoned before committing'),
+      explanation: z.string().optional().describe('mcq only: why the correct option is correct, reasoned before committing. Refer to options by content, not letter (the app shuffles them)'),
       correct_index: z.number().int().optional().describe('mcq only: 0-based index of the correct option'),
       model_answer: z.string().optional().describe('open only: the committed answer with its reasoning'),
       concept_ids: conceptIdsField,
@@ -155,6 +156,7 @@ export function buildTools(ctx: ToolCtx): ToolDef[] {
       } else if (!i.model_answer) {
         throw new Error('open questions need a model_answer.')
       }
+      const mcq = i.format === 'mcq' ? shuffleOptions(i.options!, i.correct_index!) : null
       const qid = `q${++s.counters.q}`
       if (i.plan_node) s.planPosition = i.plan_node
       push(ctx, {
@@ -165,14 +167,17 @@ export function buildTools(ctx: ToolCtx): ToolDef[] {
           role: i.role,
           format: i.format,
           question: i.question,
-          options: i.options,
-          correctIndex: i.correct_index,
+          options: mcq?.options ?? i.options,
+          correctIndex: mcq?.correctIndex ?? i.correct_index,
           explanation: i.explanation,
           modelAnswer: i.model_answer,
           conceptIds: ok
         }
       })
-      return `Question ${qid} is on screen.${bad.length ? ` (Ignored unknown concept ids: ${bad.join(', ')}.)` : ''} ${END_TURN}`
+      const shown = mcq
+        ? ` Options were shuffled; on screen: ${mcq.options.map((o, k) => `${String.fromCharCode(65 + k)}) ${o}`).join(' | ')}.`
+        : ''
+      return `Question ${qid} is on screen.${shown}${bad.length ? ` (Ignored unknown concept ids: ${bad.join(', ')}.)` : ''} ${END_TURN}`
     }
   }
 

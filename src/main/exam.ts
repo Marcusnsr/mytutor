@@ -9,6 +9,7 @@ import { getExam, getPages, getSubject, saveExam, updateSubject } from './store'
 import { mapForPrompt } from './ingest'
 import { emit } from './events'
 import { displayMastery } from '@shared/mastery'
+import { shuffleOptions } from '@shared/shuffle'
 import { recordEvidence } from './tutor/tools'
 import type { Session } from '@shared/types'
 
@@ -84,7 +85,7 @@ export async function createExam(subjectId: string, opts: ExamOptions): Promise<
         `Questions: ${opts.questions}, time: ${opts.minutes} minutes. Mix about 60% multiple choice and 40% short written answers ` +
         `(short = a few sentences, a derivation or a calculation). Spread questions across the concepts in scope, weighted toward ` +
         `what an exam on this material would emphasise, at a university exam standard. Use the material's notation. ` +
-        `Multiple choice: 4 options, believable distractors built from specific misconceptions, no asymmetry. ` +
+        `Multiple choice: 4 options, believable distractors built from specific misconceptions, no asymmetry. The app shuffles the options, so never refer to them by letter or position ("all of the above" is kept last). ` +
         `Use Markdown and LaTeX ($...$) in every field. Points: 1-2 for mcq, 2-6 for short.\n\n` +
         `Concepts in scope (use these ids in concept_ids):\n${mapForPrompt(
           { ...subject, map: map ? { ...map, concepts: inScope } : null },
@@ -94,16 +95,20 @@ export async function createExam(subjectId: string, opts: ExamOptions): Promise<
       const { value, usage } = await engineFor().structured({ tier: 'tutor', effort: 'high', prompt, schema: ExamSchema })
       const ids = new Set(inScope.map((c) => c.id))
       exam.title = value.title
-      exam.questions = value.questions.map((q, i) => ({
-        id: `e${i + 1}`,
-        type: q.type === 'mcq' && q.options.length >= 2 ? 'mcq' : 'short',
-        prompt: q.prompt,
-        options: q.type === 'mcq' ? q.options : undefined,
-        correctIndex: q.type === 'mcq' ? q.correct_index : undefined,
-        modelAnswer: q.model_answer,
-        points: Math.max(1, q.points),
-        conceptIds: q.concept_ids.filter((id) => ids.has(id))
-      }))
+      exam.questions = value.questions.map((q, i) => {
+        const isMcq = q.type === 'mcq' && q.options.length >= 2 && q.correct_index >= 0 && q.correct_index < q.options.length
+        const mcq = isMcq ? shuffleOptions(q.options, q.correct_index) : null
+        return {
+          id: `e${i + 1}`,
+          type: isMcq ? ('mcq' as const) : ('short' as const),
+          prompt: q.prompt,
+          options: mcq?.options,
+          correctIndex: mcq?.correctIndex,
+          modelAnswer: q.model_answer,
+          points: Math.max(1, q.points),
+          conceptIds: q.concept_ids.filter((id) => ids.has(id))
+        }
+      })
       exam.status = 'ready'
       updateSubject(subjectId, (s) => (s.usage = addUsage(s.usage, usage)))
     } catch (e) {
