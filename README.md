@@ -1,15 +1,27 @@
 # MyTutor
 
-A local-first desktop tutor (macOS) that teaches you from your own material.
+A desktop app for macOS that tutors you from your own study material. You add your lecture notes and slides, it finds out what you already know, and then it teaches you the rest one step at a time.
+
+Reading slides again before an exam rarely shows you what you don't understand. MyTutor asks questions all the time, keeps track of every concept, and brings things back when you are about to forget them.
+
+![A lesson on Bayes' theorem](docs/lesson.png)
+
+| Dashboard | Concept map |
+| --- | --- |
+| ![Dashboard](docs/overview.png) | ![Concept map](docs/map.png) |
+
+*The screenshots show the built-in sample subject with example progress.*
+
+## What it does
 
 1. **Add sources**: PDFs, photos of notes or slides, Markdown or text. Files are copied into the app and stay on your Mac.
 2. **Build the concept map**: the tutor reads everything and lays out topics, concepts and prerequisites, with page references.
-3. **Assess**: an adaptive quiz that binary-searches the edge of what you know. It seeds your mastery dashboard.
-4. **Learn**: probe → plan (a dependency map you approve) → teach one step at a time with *predict → teach → check*, citing your sources (`[S1 p.34]` opens the PDF at that page) and drawing SVG visuals.
+3. **Assess**: an adaptive quiz that finds the edge of what you know and fills in your dashboard.
+4. **Learn**: a few questions first, then a plan you approve, then one step at a time: *predict, teach, check*. The tutor cites your sources (`[S1 p.34]` opens the PDF at that page) and draws figures.
 5. **Practice**: adaptive problems with a hint ladder; outcomes feed mastery.
 6. **Mock exams**: timed, mixed multiple-choice and written answers, graded with partial credit.
 
-On first launch a short **welcome tour** connects your Claude subscription (or an API key), adds a free sample subject ("Probability", with its concept map pre-built) and walks through every screen. Skip it any time; replay it from Settings.
+The first time you open it, a short **welcome tour** helps you connect an API key, adds a sample subject ("Probability", with a ready-made concept map) and shows you every screen. You can skip it, and replay it later from Settings.
 
 The dashboard shows mastery per topic and concept, what to learn next, what is due for review, and a day-by-day study plan up to your exam date.
 
@@ -25,12 +37,9 @@ npm run dist         # build a .dmg into dist/ (unsigned)
 
 ### Connecting to Claude
 
-Every user connects **their own** Claude account; nothing runs on anyone else's. The welcome tour (or *Settings → Claude connection*) offers two ways:
+The tutor runs on Anthropic's Claude models, and you use **your own API key** from the [Anthropic Console](https://console.anthropic.com/settings/keys). You pay per use, and each session shows an estimated cost. The key is checked with Anthropic when you add it, and then stored encrypted with the macOS keychain. There is no server in between: your files stay on your Mac, and only the parts the tutor needs are sent to Anthropic.
 
-- **Claude subscription (default).** Uses the Claude plan you already pay for (Pro, Max, Team…; the free plan doesn't include Claude Code), so there's no extra cost; usage counts toward your plan's limits. MyTutor drives the [Claude Code](https://code.claude.com/docs/en/setup) installed on your Mac. *Install and sign in* opens Terminal, runs the official installer if needed (`curl -fsSL https://claude.ai/install.sh | bash`) and starts the browser sign-in (`claude auth login`). MyTutor never sees your credentials; it only reads `claude auth status`. For the tutor, Claude Code's built-in tools, CLAUDE.md files, MCP servers and claude.ai connectors are all disabled, so it only sees MyTutor's own tools. Claude Code keeps a copy of each tutor conversation under `~/.claude/projects/` (that is how sessions resume).
-- **Anthropic API key.** Pay-as-you-go with a key from [console.anthropic.com](https://console.anthropic.com/settings/keys). It's verified with Anthropic (free) and stored encrypted in the macOS keychain. Each session shows an estimated cost.
-
-> **Before going public:** Anthropic's Agent SDK terms say third-party apps may not offer claude.ai (subscription) login to their users without prior approval. Using it for personal, non-commercial testing among friends is a grey zone; before a public or paid release, get Anthropic's approval or make API keys the default.
+You can look around in the sample subject without a key.
 
 ### Dictation and read-aloud (free, on-device)
 
@@ -54,7 +63,7 @@ The model grades answers; code turns grades into numbers (`src/shared/mastery.ts
 
 ```
 src/main/          Electron main process
-  llm/             engines: api.ts (Messages API), claudecode.ts (Agent SDK), engine.ts (shared interface)
+  llm/             engines: api.ts (Messages API), claudecode.ts (Agent SDK, for local development only), engine.ts (shared interface)
   tutor/           prompts/*.md, tools.ts (tutor tools), session.ts (turn orchestration)
   ingest.ts        PDF/image/text → pages; concept map building; source search
   exam.ts          mock exam generation + grading

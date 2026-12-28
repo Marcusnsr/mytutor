@@ -8,7 +8,7 @@ interface StoredSettings extends Omit<Settings, 'hasApiKey'> {
 }
 
 const DEFAULTS: Omit<Settings, 'hasApiKey'> = {
-  engine: 'claude-code',
+  engine: 'api',
   developerMode: false,
   tourDone: false,
   tutorModel: 'claude-opus-5-5',

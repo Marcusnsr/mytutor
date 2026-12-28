@@ -143,8 +143,7 @@ export function Tour(props: { ctx: TourContext; onFinish: (skipped: boolean) => 
       body: (
         <>
           <p className="muted" style={{ marginTop: 0 }}>
-            The tutor runs on Claude. The easiest way: use the Claude subscription you already have. You can also skip this
-            and explore first.
+            The tutor runs on Claude and needs an Anthropic API key. You can also skip this and explore first.
           </p>
           <ConnectPanel settings={ctx.settings} onSettings={ctx.setSettings} />
         </>
@@ -270,7 +269,7 @@ export function Tour(props: { ctx: TourContext; onFinish: (skipped: boolean) => 
       title: 'Settings',
       body: (
         <>
-          Connect or change your Claude account, pick the model, download the free on-device dictation model, and choose a voice for
+          Connect or change your API key, pick the model, download the free on-device dictation model, and choose a voice for
           read-aloud. You can replay this tour from here too.
         </>
       )

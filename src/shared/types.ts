@@ -4,7 +4,7 @@ export type EngineId = 'claude-code' | 'api'
 
 export interface Settings {
   engine: EngineId
-  /** Unused; kept so older settings files still parse. */
+  /** Shows the Claude Code engine (your own subscription) next to the API key option. Personal testing only. */
   developerMode: boolean
   /** The welcome tour has been finished or skipped. */
   tourDone: boolean

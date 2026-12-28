@@ -27,10 +27,11 @@ export function useClaudeCodeStatus(poll: boolean) {
 
 const planName = (p?: string) => (p ? p[0].toUpperCase() + p.slice(1) : 'Claude')
 
-/** Two ways to connect: your Claude subscription (main) or an API key. */
+/** Connect with an Anthropic API key. Developer mode also offers the locally installed Claude Code. */
 export function ConnectPanel(props: { settings: Settings; onSettings: (s: Settings) => void }) {
   const { settings } = props
-  const [mode, setMode] = useState<'subscription' | 'api'>(settings.engine === 'api' ? 'api' : 'subscription')
+  const showSubscription = settings.developerMode
+  const [mode, setMode] = useState<'subscription' | 'api'>(showSubscription && settings.engine === 'claude-code' ? 'subscription' : 'api')
   const { status, refresh } = useClaudeCodeStatus(mode === 'subscription')
   const [err, setErr] = useState<string | null>(null)
   const [opened, setOpened] = useState(false)
@@ -54,14 +55,16 @@ export function ConnectPanel(props: { settings: Settings; onSettings: (s: Settin
 
   return (
     <div>
-      <div className="tabs" style={{ display: 'inline-flex', marginBottom: 14 }}>
-        <button className={`tab ${mode === 'subscription' ? 'active' : ''}`} onClick={() => setMode('subscription')}>
-          Claude subscription
-        </button>
-        <button className={`tab ${mode === 'api' ? 'active' : ''}`} onClick={() => setMode('api')}>
-          API key
-        </button>
-      </div>
+      {showSubscription && (
+        <div className="tabs" style={{ display: 'inline-flex', marginBottom: 14 }}>
+          <button className={`tab ${mode === 'subscription' ? 'active' : ''}`} onClick={() => setMode('subscription')}>
+            Claude subscription
+          </button>
+          <button className={`tab ${mode === 'api' ? 'active' : ''}`} onClick={() => setMode('api')}>
+            API key
+          </button>
+        </div>
+      )}
 
       {mode === 'subscription' ? (
         <div>
@@ -148,7 +151,7 @@ export function ApiKeyForm({ onConnected }: { onConnected: (s: Settings) => void
   return (
     <div>
       <p className="muted" style={{ marginTop: 0 }}>
-        Pay per use instead of a subscription. Each session shows an estimated cost.
+        MyTutor uses your own Anthropic API key, and you pay per use. Each session shows an estimated cost.
       </p>
       <ol style={{ paddingLeft: 18, margin: '0 0 14px', lineHeight: 1.7 }}>
         <li>
